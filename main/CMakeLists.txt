@@ -14,7 +14,8 @@ idf_component_register(
 		"message_dialog.c"
 		"chakrapetchmedium.c"
 		"markdown.c"
-		"pgui_news.c"
+		"md_viewer.c"
+		"file_picker.c"
 		"sdcard.c"
 	PRIV_REQUIRES
 		esp_lcd
