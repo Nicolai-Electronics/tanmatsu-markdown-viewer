@@ -38,6 +38,21 @@ static char const TAG[] = "markdown";
 // Horizontal shear used to fake an italic font.
 #define ITALIC_SLANT 0.2f
 
+// Size to draw code at. A bitmap font only stays crisp at whole multiples
+// of the size it was drawn for, so round down to one rather than rendering
+// a scaled, smeared version of it at the surrounding text's size.
+static float code_size(pax_font_t const* font, float size) {
+    if (!font || font->default_size == 0) {
+        return size - 1;
+    }
+    float native   = (float)font->default_size;
+    int   multiple = (int)(size / native);
+    if (multiple < 1) {
+        multiple = 1;
+    }
+    return native * (float)multiple;
+}
+
 // ====================== small utilities ======================
 
 static char* md_strndup(char const* s, size_t n) {
@@ -732,7 +747,7 @@ static int layout_runs(md_document_t* doc, bool emit, inline_run_t const* runs, 
     for (size_t ri = 0; ri < run_count; ri++) {
         inline_run_t const* r      = &runs[ri];
         pax_font_t const*   rfont  = r->code ? style->font_mono : style->font;
-        float               rsize  = r->code ? size - 1 : size;
+        float               rsize  = r->code ? code_size(style->font_mono, size) : size;
         pax_col_t           rcolor = r->href ? style->link_col : style->fg_col;
         bool                rbold  = force_bold || r->bold;
 

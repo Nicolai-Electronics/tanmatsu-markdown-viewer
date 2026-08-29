@@ -13,6 +13,7 @@ idf_component_register(
 		"icons.c"
 		"message_dialog.c"
 		"chakrapetchmedium.c"
+		"monofont.c"
 		"markdown.c"
 		"md_viewer.c"
 		"file_picker.c"

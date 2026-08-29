@@ -13,6 +13,7 @@
 #include "icons.h"
 #include "markdown.h"
 #include "message_dialog.h"
+#include "monofont.h"
 #include "pax_gfx.h"
 #include "pax_text.h"
 
@@ -162,7 +163,7 @@ void md_viewer_run(char const* path) {
 
     md_style_t style = {
         .font                = &chakrapetchmedium,
-        .font_mono           = pax_font_sky_mono,
+        .font_mono           = monofont,
         .base_size           = 16,
         .fg_col              = theme->palette.color_foreground,
         .muted_col           = pax_col_lerp(140, theme->palette.color_foreground, theme->palette.color_background),
