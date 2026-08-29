@@ -9,10 +9,23 @@ code) for exercising a Markdown parser/renderer.
 Regular text can be **bold**, *italic*, ***bold and italic***, or
 `inline code`. It can also contain ~~strikethrough~~ text.
 
+Emphasis nests, so **bold with *italic* inside** and *italic with **bold**
+inside* both work, and punctuation stays put: **bold**, *italic*; `code`.
+Escapes are respected, so \*this\* is not italic, and snake_case_names are
+left alone.
+
 > Blockquotes look like this. They can span
 > multiple lines.
+>
+> > And they can be nested.
 
 ## Headers
+
+A setext header
+===============
+
+Another setext header
+---------------------
 
 ### A third-level header
 
@@ -26,6 +39,9 @@ Regular text can be **bold**, *italic*, ***bold and italic***, or
 - A link with a title: [Tanmatsu badge](https://tanmatsu.badge.team "Tanmatsu badge project")
 - A bare URL: <https://github.com/Nicolai-Electronics>
 - A relative link to another file: [icons directory](/int/icons/)
+- A link to another document: [the formatting reference](formatting.md)
+
+Select links with the left and right keys, then press enter to open one.
 
 ## Images
 
@@ -39,12 +55,18 @@ And a couple more sitting alongside this file in the data folder:
 
 ![Tanmatsu](tanmatsu.png "Tanmatsu")
 
+An image can also sit ![Tanmatsu](tanmatsu.png) inside a line of running
+text, in which case it wraps along with the words around it.
+
 ## Lists
 
-Unordered:
+Unordered, with nesting:
 
 - Headers
 - Links
+  - Inline links
+  - Autolinks
+    - Even three levels deep
 - Images
 - Tables
 
@@ -53,6 +75,10 @@ Ordered:
 1. Parse the document
 2. Render each block
 3. Profit
+
+A list item that runs on to the next source line
+is joined into a single item, so long entries do not
+need to be squeezed onto one line.
 
 ## Table
 
@@ -66,15 +92,21 @@ Ordered:
 
 ## Code
 
-Inline: `menu_pgui_home()`
+Inline: `md_viewer_run()`
 
 Fenced:
 
 ```c
-void menu_news(void) {
+void md_viewer_run(char const* path) {
     // ...
 }
 ```
+
+Indented, which works the same way:
+
+    void md_document_free(md_document_t* doc) {
+        // ...
+    }
 
 ## Horizontal rule
 

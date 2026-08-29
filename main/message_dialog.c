@@ -64,11 +64,6 @@ static gui_element_icontext_t usb_indicator(void) {
     return (gui_element_icontext_t){get_icon(ICON_USB), ""};
 }
 
-static gui_element_icontext_t wifi_indicator(void) {
-    pax_buf_t* icon = get_icon(ICON_WIFI_4_BAR);
-    return (gui_element_icontext_t){icon, "Stub network"};
-}
-
 static gui_element_icontext_t sdcard_indicator(void) {
     return (gui_element_icontext_t){get_icon(ICON_SD_CARD), ""};
 }
@@ -118,7 +113,7 @@ void render_base_screen_statusbar(pax_buf_t* buffer, gui_theme_t* theme, bool ba
             header_right[header_right_count++] = usb_indicator();
         }
 
-        header_right[header_right_count++] = wifi_indicator();
+        // No network indicator: this app never brings the radio up.
 
         if (device_has_sdcard()) {
             header_right[header_right_count++] = sdcard_indicator();

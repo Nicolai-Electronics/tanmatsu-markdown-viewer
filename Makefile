@@ -10,9 +10,9 @@ SDKCONFIG_DEFAULTS ?= sdkconfigs/general;sdkconfigs/$(DEVICE)
 SDKCONFIG ?= sdkconfig_$(DEVICE)
 
 # SDK
-IDF_PATH ?= $(shell cat .IDF_PATH 2>/dev/null || test -d `pwd`/esp-idf && echo `pwd`/esp-idf || echo '$(HOME)/.espressif/$(IDF_VERSION)/esp-idf')
-IDF_TOOLS_PATH ?= $(shell cat .IDF_TOOLS_PATH 2>/dev/null || test -d `pwd`/esp-idf-tools && echo `pwd`/esp-idf-tools || echo '$(HOME)/.espressif/tools')
-IDF_SOURCE ?= $(shell cat .IDF_PATH 2>/dev/null && echo '$(IDF_PATH)/export.sh' || test -d `pwd`/esp-idf && echo '$(IDF_PATH)/export.sh' || echo '$(HOME)/.espressif/tools/activate_idf_$(IDF_VERSION).sh')
+IDF_PATH ?= $(shell if [ -f .IDF_PATH ]; then cat .IDF_PATH; elif [ -d "`pwd`/esp-idf" ]; then echo "`pwd`/esp-idf"; else echo '$(HOME)/.espressif/$(IDF_VERSION)/esp-idf'; fi)
+IDF_TOOLS_PATH ?= $(shell if [ -f .IDF_TOOLS_PATH ]; then cat .IDF_TOOLS_PATH; elif [ -d "`pwd`/esp-idf-tools" ]; then echo "`pwd`/esp-idf-tools"; else echo '$(HOME)/.espressif/tools'; fi)
+IDF_SOURCE ?= $(shell if [ -f .IDF_PATH ] || [ -d "`pwd`/esp-idf" ]; then echo '$(IDF_PATH)/export.sh'; else echo '$(HOME)/.espressif/tools/activate_idf_$(IDF_VERSION).sh'; fi)
 IDF_EXPORT_QUIET ?= 1
 IDF_GITHUB_ASSETS ?= dl.espressif.com/github_assets
 IDF_INSTALL_PATH ?= $(shell echo `pwd`/esp-idf)
@@ -66,14 +66,32 @@ badgelink:
 	git clone https://github.com/badgeteam/esp32-component-badgelink.git badgelink
 	cd badgelink/tools; ./install.sh
 
+# App identity in the badge's appfs
+APP_SLUG ?= markdown-viewer
+APP_NAME ?= Markdown viewer
+APP_REVISION ?= 1
+
 .PHONY: install
 install: build
 install:
-	cd badgelink/tools; ./badgelink.sh appfs upload application "template application" 0 ../../$(BUILD)/application.bin
+	cd badgelink/tools; ./badgelink.sh appfs upload $(APP_SLUG) "$(APP_NAME)" $(APP_REVISION) ../../$(BUILD)/application.bin
 
 .PHONY: run
 run:
-	cd badgelink/tools; ./badgelink.sh start application
+	cd badgelink/tools; ./badgelink.sh start $(APP_SLUG)
+
+# Copy the sample documents in data/ to $(DOCS_DIR) on the badge's SD card,
+# for when you would rather not reflash the internal filesystem with
+# "make install FAT=1".
+DOCS_DIR ?= /sd/markdown
+
+.PHONY: install-docs
+install-docs:
+	cd badgelink/tools; ./badgelink.sh fs mkdir $(DOCS_DIR) || true
+	cd badgelink/tools; for f in ../../data/*.md ../../data/*.png; do \
+		echo "$$f -> $(DOCS_DIR)/`basename $$f`"; \
+		./badgelink.sh fs upload "$(DOCS_DIR)/`basename $$f`" "$$f" || exit 1; \
+	done
 
 # Preparation
 
